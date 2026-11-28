@@ -6,6 +6,8 @@ import (
 	"sort"
 	"testing"
 	"time"
+
+	"github.com/sp3esu/mac-cleaner/internal/scan"
 )
 
 // writeFile creates a file with the given size in bytes.
@@ -241,6 +243,44 @@ func TestSortOrder(t *testing.T) {
 			if cr.Entries[0].Size != 300*1024*1024 {
 				t.Errorf("first entry should be 300MB, got %d", cr.Entries[0].Size)
 			}
+		}
+	}
+}
+
+// TestLargeFilesSparseSizedOnDisk checks that a sparse file is sized and
+// thresholded by the disk space it occupies, not its logical length: a
+// 200 MB sparse file holding a few KB on disk is not a large file.
+func TestLargeFilesSparseSizedOnDisk(t *testing.T) {
+	root := t.TempDir()
+	sparse := filepath.Join(root, "vm.img")
+	f, err := os.Create(sparse)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := f.Truncate(200 * 1024 * 1024); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := f.WriteAt([]byte("x"), 0); err != nil {
+		t.Fatal(err)
+	}
+	if err := f.Close(); err != nil {
+		t.Fatal(err)
+	}
+	info, err := os.Lstat(sparse)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if scan.FileDiskUsage(info) >= defaultSizeThreshold {
+		t.Skip("filesystem does not support sparse files")
+	}
+
+	results, err := scanFrom(root)
+	if err != nil {
+		t.Fatalf("scanFrom error: %v", err)
+	}
+	for _, cr := range results {
+		if cr.Category == "home-large-files" {
+			t.Errorf("sparse file listed as large: %+v", cr.Entries)
 		}
 	}
 }

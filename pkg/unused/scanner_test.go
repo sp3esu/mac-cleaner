@@ -495,9 +495,9 @@ func TestLibraryFootprint(t *testing.T) {
 
 	size := sumSizes(libraryFootprint(home, "com.test.app", "TestApp"))
 
-	// Should include Caches (1000) + AppSupport (2000) directories on disk,
-	// plus the Preferences plist (500), which pathSize sizes by file length.
-	if want := scantest.OnDisk(t, 1000, 2000) + 500; size != want {
+	// Should include Caches (1000) + AppSupport (2000) directories and the
+	// Preferences plist (500), all sized on disk.
+	if want := scantest.OnDisk(t, 1000, 2000, 500); size != want {
 		t.Errorf("expected library footprint %d, got %d", want, size)
 	}
 }
@@ -874,8 +874,8 @@ func TestLibraryFootprint_ComponentsNotRemoved(t *testing.T) {
 	if len(comps) != 3 {
 		t.Fatalf("expected 3 non-empty components, got %+v", comps)
 	}
-	// Directories are sized on disk; the LaunchAgents plist (20) by file length.
-	if want := scantest.OnDisk(t, 1000, 300) + 20; sumSizes(comps) != want {
+	// Directories and the LaunchAgents plist (20) are all sized on disk.
+	if want := scantest.OnDisk(t, 1000, 300, 20); sumSizes(comps) != want {
 		t.Errorf("expected total %d, got %d", want, sumSizes(comps))
 	}
 	for _, c := range comps {

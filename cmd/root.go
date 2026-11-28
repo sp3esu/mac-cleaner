@@ -703,8 +703,9 @@ func printResults(results []scan.CategoryResult, dryRun bool, title string) {
 var verboseLegendShown bool
 
 // verboseLegend explains how to read the verbose size breakdown.
-const verboseLegend = "  Sizes are apparent file sizes (logical length) in SI units (1 GB = 10^9 bytes, as in Finder);\n" +
-	"  du -h shows disk usage in 1024-based units, so its numbers differ. Docker and git sizes are estimates.\n" +
+const verboseLegend = "  Sizes are disk space allocated on disk (as du reports), with hard-linked files counted once,\n" +
+	"  in SI units (1 GB = 10^9 bytes, as in Finder); APFS clones are still counted at full size.\n" +
+	"  Docker and git sizes are estimates.\n" +
 	"  Under each entry: its path, then (where present) every path counted in its size,\n" +
 	"  largest first, marked when cleanup does not remove it. Paths counted by more than one\n" +
 	"  entry, if any, are listed under \"Counted More Than Once\" at the end.\n"

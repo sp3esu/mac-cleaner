@@ -64,7 +64,7 @@ func scanFrom(root string) ([]scan.CategoryResult, error) {
 				return
 			}
 
-			size := info.Size()
+			size := scan.FileDiskUsage(info)
 			mtime := info.ModTime()
 			age := now.Sub(mtime)
 

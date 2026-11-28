@@ -347,7 +347,7 @@ func pathSize(path string) int64 {
 	}
 
 	if !info.IsDir() {
-		return info.Size()
+		return scan.FileDiskUsage(info)
 	}
 
 	size, err := scan.DirSize(path)

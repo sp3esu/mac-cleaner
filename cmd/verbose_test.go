@@ -50,7 +50,7 @@ func TestPrintResults_VerboseBreakdown(t *testing.T) {
 	})
 
 	for _, want := range []string{
-		"Sizes are apparent file sizes",
+		"Sizes are disk space allocated on disk (as du reports)",
 		"        /tmp/vt/Big.app\n",
 		"2.0 kB  /tmp/vt/Library/Containers/big  (counted, not removed by cleanup)  - app data in ~/Library",
 		"1.0 kB  /tmp/vt/Big.app  - app bundle\n",
@@ -85,7 +85,7 @@ func TestPrintResults_VerboseLegendOnce(t *testing.T) {
 		printResults(compositeResults(), true, "First")
 		printResults(compositeResults(), true, "Second")
 	})
-	if n := strings.Count(out, "Sizes are apparent file sizes"); n != 1 {
+	if n := strings.Count(out, "Sizes are disk space allocated"); n != 1 {
 		t.Errorf("legend printed %d times, want 1:\n%s", n, out)
 	}
 }
@@ -116,7 +116,7 @@ func TestPrintResults_NonVerboseUnchanged(t *testing.T) {
 	out := captureStdout(t, func() {
 		printResults(compositeResults(), true, "Title")
 	})
-	for _, unwanted := range []string{"Sizes are apparent", "/tmp/vt/Library", "cleanup removes", "not removed"} {
+	for _, unwanted := range []string{"Sizes are disk space", "/tmp/vt/Library", "cleanup removes", "not removed"} {
 		if strings.Contains(out, unwanted) {
 			t.Errorf("non-verbose output contains %q:\n%s", unwanted, out)
 		}

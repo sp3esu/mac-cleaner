@@ -163,7 +163,7 @@ func scanOrphanedPrefs(home, plistBuddyPath string, runner CmdRunner) *scan.Cate
 			continue
 		}
 
-		size := info.Size()
+		size := scan.FileDiskUsage(info)
 		if size == 0 {
 			continue
 		}
@@ -309,7 +309,7 @@ func scanOldDownloads(home string, maxAge time.Duration) *scan.CategoryResult {
 			}
 			size = s
 		} else {
-			size = info.Size()
+			size = scan.FileDiskUsage(info)
 		}
 
 		if size == 0 {

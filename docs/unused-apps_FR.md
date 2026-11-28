@@ -42,13 +42,13 @@ Une application dont la date de dernière utilisation est plus ancienne que le s
 | Vérification | Règle |
 |--------------|-------|
 | En cours d'exécution | Un exécutable situé dans le paquet figure dans la liste des processus (`ps -axo comm=`, lue une fois par analyse) |
-| Tâche launchd | Un plist dans `~/Library/LaunchAgents`, `/Library/LaunchAgents` ou `/Library/LaunchDaemons` dont `Program`, `ProgramArguments[0]` ou `BundleProgram` pointe dans le paquet, ou dont `AssociatedBundleIdentifiers` contient le bundle ID de l'application (lu avec `plutil -convert json`) |
+| Tâche launchd | Un plist dans `~/Library/LaunchAgents`, `/Library/LaunchAgents` ou `/Library/LaunchDaemons` dont `Program`, n'importe quel élément de `ProgramArguments` (donc aussi `open -a /Applications/Foo.app`) ou `BundleProgram` pointe dans le paquet, ou dont `AssociatedBundleIdentifiers` contient le bundle ID de l'application (lu avec `plutil -convert json`) |
 | Données récentes | Un élément modifié pendant la période du seuil dans `Preferences/<id>.plist`, `Preferences/ByHost/<id>.*.plist`, `Group Containers/<id>` ou `Group Containers/<préfixe>.<id>`, `Containers/<id>` et `Containers/<id>/Data`, `Application Support/<id or name>`, `Caches/<id>`, `Saved Application State`, `HTTPStorages`, `WebKit` ou `Logs`. Les répertoires sont parcourus pour trouver leur entrée la plus récente, sur 4 niveaux au plus et 5 000 entrées chacun, de sorte qu'une image disque écrite au fond d'un ancien dossier compte |
 | Installée récemment | `kMDItemLastUsedDate` vaut `(null)` et `kMDItemDateAdded` est dans la période du seuil |
 | Hôte d'extensions | Le paquet contient `Contents/PlugIns/*.appex`, `Contents/Library/QuickLook`, `Contents/Library/Spotlight` ou `Contents/Library/SystemExtensions`. Ces applications fonctionnent via le Finder, Coup d'œil, Safari ou le système sans être ouvertes |
 | Application Apple | Le bundle ID commence par `com.apple.` |
 
-Si la liste des processus ne peut pas être lue, aucune application n'est signalée lors de cette analyse et une note en explique la raison. Une application sans date de dernière utilisation ni date d'ajout n'est signalée comme `(no usage history)` que si aucune des vérifications ci-dessus ne s'applique.
+Si la liste des processus ne peut pas être lue, aucune application n'est signalée lors de cette analyse et une note en explique la raison. Si Spotlight ne peut pas fournir la date d'ajout d'une application (mdls échoue ou renvoie une date illisible), l'application n'est pas signalée. Une application sans date de dernière utilisation ni date d'ajout n'est signalée comme `(no usage history)` que si aucune des vérifications ci-dessus ne s'applique.
 
 ## Seuil par défaut
 

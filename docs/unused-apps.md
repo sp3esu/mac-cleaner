@@ -42,13 +42,13 @@ An app whose last-used date is older than the threshold, or missing, is still le
 | Check | Rule |
 |-------|------|
 | Running | An executable inside the bundle is in the process list (`ps -axo comm=`, read once per scan) |
-| launchd job | A plist in `~/Library/LaunchAgents`, `/Library/LaunchAgents` or `/Library/LaunchDaemons` whose `Program`, `ProgramArguments[0]` or `BundleProgram` points inside the bundle, or whose `AssociatedBundleIdentifiers` contains the app's bundle ID (read with `plutil -convert json`) |
+| launchd job | A plist in `~/Library/LaunchAgents`, `/Library/LaunchAgents` or `/Library/LaunchDaemons` whose `Program`, any `ProgramArguments` element (so `open -a /Applications/Foo.app` counts) or `BundleProgram` points inside the bundle, or whose `AssociatedBundleIdentifiers` contains the app's bundle ID (read with `plutil -convert json`) |
 | Recent app data | Something modified within the threshold in `Preferences/<id>.plist`, `Preferences/ByHost/<id>.*.plist`, `Group Containers/<id>` or `Group Containers/<prefix>.<id>`, `Containers/<id>` and `Containers/<id>/Data`, `Application Support/<id or name>`, `Caches/<id>`, `Saved Application State`, `HTTPStorages`, `WebKit` or `Logs`. Directories are searched for their newest entry, up to 4 levels deep and 5,000 entries each, so a disk image written deep inside an old folder counts |
 | Recently installed | `kMDItemLastUsedDate` is `(null)` and `kMDItemDateAdded` is within the threshold |
 | Extension host | The bundle contains `Contents/PlugIns/*.appex`, `Contents/Library/QuickLook`, `Contents/Library/Spotlight` or `Contents/Library/SystemExtensions`. Such apps work through Finder, Quick Look, Safari or the system without being opened |
 | Apple app | The bundle ID starts with `com.apple.` |
 
-If the process list cannot be read, no app is reported in that scan and a note explains why. An app with neither a last-used date nor a date added is reported as `(no usage history)` only when none of the checks above apply.
+If the process list cannot be read, no app is reported in that scan and a note explains why. If Spotlight cannot report an app's date added (mdls fails or returns an unreadable date), the app is not reported. An app with neither a last-used date nor a date added is reported as `(no usage history)` only when none of the checks above apply.
 
 ## Default Threshold
 

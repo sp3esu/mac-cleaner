@@ -166,6 +166,7 @@ func TestScanUnusedApps_NeverOpened(t *testing.T) {
 	responses := map[string]mockResponse{}
 	mdlsKey := "mdls -name kMDItemLastUsedDate -raw " + filepath.Join(appDir, "NeverUsed.app")
 	responses[mdlsKey] = mockResponse{output: []byte("(null)")}
+	responses["mdls -name kMDItemDateAdded -raw "+filepath.Join(appDir, "NeverUsed.app")] = mockResponse{output: []byte("(null)")}
 
 	plistKey := "/usr/libexec/PlistBuddy -c Print :CFBundleIdentifier " +
 		filepath.Join(appDir, "NeverUsed.app", "Contents", "Info.plist")
@@ -407,6 +408,7 @@ func TestScanUnusedApps_DateParsingEdgeCases(t *testing.T) {
 			responses := map[string]mockResponse{}
 			mdlsKey := "mdls -name kMDItemLastUsedDate -raw " + filepath.Join(appDir, "Weird.app")
 			responses[mdlsKey] = mockResponse{output: []byte(tt.mdlsOut)}
+			responses["mdls -name kMDItemDateAdded -raw "+filepath.Join(appDir, "Weird.app")] = mockResponse{output: []byte("(null)")}
 
 			plistKey := "/usr/libexec/PlistBuddy -c Print :CFBundleIdentifier " +
 				filepath.Join(appDir, "Weird.app", "Contents", "Info.plist")
@@ -1086,8 +1088,9 @@ func TestScanUnusedApps_DateAddedFallback(t *testing.T) {
 		{"added today", mockResponse{output: []byte(time.Now().Add(-time.Hour).Format(mdlsDateLayout))}, false},
 		{"added long ago", mockResponse{output: []byte(longAgo.Format(mdlsDateLayout))}, true},
 		{"date added null", mockResponse{output: []byte("(null)")}, true},
-		{"mdls fails", mockResponse{err: fmt.Errorf("mdls failed")}, true},
-		{"unparseable", mockResponse{output: []byte("garbage")}, true},
+		// An unreadable date added must not flag the app.
+		{"mdls fails", mockResponse{err: fmt.Errorf("mdls failed")}, false},
+		{"unparseable", mockResponse{output: []byte("garbage")}, false},
 	}
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
@@ -1100,7 +1103,7 @@ func TestScanUnusedApps_DateAddedFallback(t *testing.T) {
 			result := scanUnusedApps(home, defaultThreshold, newMockRunner(responses))
 			if !tt.wantFlag {
 				if result != nil {
-					t.Fatalf("app added within the threshold must be skipped, got %v", entryPaths(result))
+					t.Fatalf("app must be skipped, got %v", entryPaths(result))
 				}
 				return
 			}
@@ -1286,6 +1289,15 @@ func TestScanUnusedApps_LaunchdJobs(t *testing.T) {
 		{"ProgramArguments[0] inside bundle", func(a string) string {
 			return `{"Label":"x","ProgramArguments":["` + a + `/Contents/MacOS/vmnetd","-d"]}`
 		}, true, true},
+		{"later ProgramArguments element inside bundle (open -a)", func(a string) string {
+			return `{"Label":"x","ProgramArguments":["/usr/bin/open","-a","` + a + `"]}`
+		}, true, true},
+		{"ProgramArguments names the bundle with a trailing slash", func(a string) string {
+			return `{"Label":"x","ProgramArguments":["/usr/bin/open","` + a + `/"]}`
+		}, true, true},
+		{"ProgramArguments names a sibling bundle", func(a string) string {
+			return `{"Label":"x","ProgramArguments":["/usr/bin/open","-a","` + a + `2"]}`
+		}, true, false},
 		{"absolute BundleProgram inside bundle", func(a string) string {
 			return `{"Label":"x","BundleProgram":"` + a + `/Contents/MacOS/agent"}`
 		}, true, true},

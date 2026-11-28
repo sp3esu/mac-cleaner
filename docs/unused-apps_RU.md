@@ -42,13 +42,13 @@ mdls -name kMDItemLastUsedDate -raw /Applications/SomeApp.app
 | Проверка | Правило |
 |----------|---------|
 | Запущено | Исполняемый файл внутри пакета есть в списке процессов (`ps -axo comm=`, читается один раз за сканирование) |
-| Задание launchd | plist в `~/Library/LaunchAgents`, `/Library/LaunchAgents` или `/Library/LaunchDaemons`, у которого `Program`, `ProgramArguments[0]` или `BundleProgram` указывает внутрь пакета, либо `AssociatedBundleIdentifiers` содержит Bundle ID приложения (читается через `plutil -convert json`) |
+| Задание launchd | plist в `~/Library/LaunchAgents`, `/Library/LaunchAgents` или `/Library/LaunchDaemons`, у которого `Program`, любой элемент `ProgramArguments` (то есть и `open -a /Applications/Foo.app`) или `BundleProgram` указывает внутрь пакета, либо `AssociatedBundleIdentifiers` содержит Bundle ID приложения (читается через `plutil -convert json`) |
 | Свежие данные приложения | Что-либо изменённое в пределах порога в `Preferences/<id>.plist`, `Preferences/ByHost/<id>.*.plist`, `Group Containers/<id>` или `Group Containers/<префикс>.<id>`, `Containers/<id>` и `Containers/<id>/Data`, `Application Support/<id or name>`, `Caches/<id>`, `Saved Application State`, `HTTPStorages`, `WebKit` или `Logs`. В директориях ищется самая свежая запись, не глубже 4 уровней и не более 5000 записей в каждой, поэтому учитывается и образ диска, который записывается глубоко внутри старой папки |
 | Недавно установлено | `kMDItemLastUsedDate` равно `(null)`, а `kMDItemDateAdded` в пределах порога |
 | Хост расширений | Пакет содержит `Contents/PlugIns/*.appex`, `Contents/Library/QuickLook`, `Contents/Library/Spotlight` или `Contents/Library/SystemExtensions`. Такие приложения работают через Finder, Quick Look, Safari или систему без открытия |
 | Приложение Apple | Bundle ID начинается с `com.apple.` |
 
-Если список процессов прочитать не удалось, в этом сканировании не сообщается ни одно приложение, а примечание объясняет причину. Приложение без даты последнего использования и без даты добавления помечается как `(no usage history)` только если ни одна из проверок выше не сработала.
+Если список процессов прочитать не удалось, в этом сканировании не сообщается ни одно приложение, а примечание объясняет причину. Если Spotlight не может сообщить дату добавления приложения (mdls завершается ошибкой или возвращает нечитаемую дату), приложение не помечается. Приложение без даты последнего использования и без даты добавления помечается как `(no usage history)` только если ни одна из проверок выше не сработала.
 
 ## Пороговое значение по умолчанию
 

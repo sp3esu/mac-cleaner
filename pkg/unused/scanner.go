@@ -162,9 +162,11 @@ func scanUnusedApps(home string, threshold time.Duration, runner CmdRunner) *sca
 				continue
 			}
 
-			// Never opened: fall back to when the app was added.
+			// Never opened: fall back to when the app was added. If that
+			// cannot be read, skip the app rather than guess it is old.
 			if lastUsed == nil {
-				if added := queryDateAdded(appPath, runner); added != nil && added.After(cutoff) {
+				added, err := queryDateAdded(appPath, runner)
+				if err != nil || (added != nil && added.After(cutoff)) {
 					continue
 				}
 			}
@@ -250,13 +252,10 @@ func queryLastUsedDate(appPath string, runner CmdRunner) (*time.Time, error) {
 }
 
 // queryDateAdded queries Spotlight for the date an app was added to its
-// folder. Returns nil when the date is unknown or mdls fails.
-func queryDateAdded(appPath string, runner CmdRunner) *time.Time {
-	t, err := queryMdlsDate(appPath, "kMDItemDateAdded", runner)
-	if err != nil {
-		return nil
-	}
-	return t
+// folder. Returns nil time when the date is not set, and an error if mdls
+// fails or its output cannot be parsed.
+func queryDateAdded(appPath string, runner CmdRunner) (*time.Time, error) {
+	return queryMdlsDate(appPath, "kMDItemDateAdded", runner)
 }
 
 // queryMdlsDate reads a date attribute of appPath with mdls. Returns nil
@@ -532,6 +531,13 @@ func insideBundle(path, appPath string) bool {
 	return len(path) > len(prefix) && strings.EqualFold(path[:len(prefix)], prefix)
 }
 
+// namesBundle reports whether path is appPath itself (with or without a
+// trailing slash) or lies inside it, as a launchd argument such as
+// "open -a /Applications/Foo.app" may.
+func namesBundle(path, appPath string) bool {
+	return strings.EqualFold(strings.TrimSuffix(path, "/"), appPath) || insideBundle(path, appPath)
+}
+
 // isRunning reports whether any running executable lies inside appPath.
 func isRunning(appPath string, procs []string) bool {
 	for _, p := range procs {
@@ -544,7 +550,8 @@ func isRunning(appPath string, procs []string) bool {
 
 // launchdJob holds the fields of a launchd job plist that tie it to an app.
 type launchdJob struct {
-	// programs are Program, ProgramArguments[0] and BundleProgram.
+	// programs are Program, BundleProgram and every ProgramArguments
+	// element, so a job like "open -a /Applications/Foo.app" ties to Foo.
 	programs []string
 	// bundleIDs are the AssociatedBundleIdentifiers.
 	bundleIDs []string
@@ -600,8 +607,10 @@ func readLaunchdJob(path string, runner CmdRunner) (launchdJob, bool) {
 			job.programs = append(job.programs, p)
 		}
 	}
-	if len(raw.ProgramArguments) > 0 && raw.ProgramArguments[0] != "" {
-		job.programs = append(job.programs, raw.ProgramArguments[0])
+	for _, a := range raw.ProgramArguments {
+		if a != "" {
+			job.programs = append(job.programs, a)
+		}
 	}
 	if len(raw.AssociatedBundleIdentifiers) > 0 {
 		var ids []string
@@ -620,7 +629,7 @@ func readLaunchdJob(path string, runner CmdRunner) (launchdJob, bool) {
 func hasLaunchdJob(appPath, bundleID string, jobs []launchdJob) bool {
 	for _, j := range jobs {
 		for _, p := range j.programs {
-			if insideBundle(p, appPath) {
+			if namesBundle(p, appPath) {
 				return true
 			}
 		}

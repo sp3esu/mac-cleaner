@@ -37,8 +37,9 @@ func (o Overlap) SamePath() bool {
 // de-duplication: the cleaned path, lowercased. Lowercasing matches the
 // default case-insensitive APFS volume, where "Application Support/Discord"
 // and "Application Support/discord" are the same directory. On a
-// case-sensitive volume it can only merge two size estimates into one; it
-// never changes which paths cleanup deletes.
+// case-sensitive volume, where those are two directories, it merges their
+// size estimates, and cleanup.Execute treats the second as already removed
+// and skips it: it can make cleanup delete less, never more.
 func PathKey(p string) string {
 	return strings.ToLower(filepath.Clean(p))
 }

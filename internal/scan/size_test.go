@@ -388,3 +388,15 @@ func TestFileDiskUsage(t *testing.T) {
 		t.Errorf("FileDiskUsage(no Stat_t) = %d, want 1234 (falls back to Size)", got)
 	}
 }
+
+// noStatInfo is a FileInfo without a *syscall.Stat_t.
+type noStatInfo struct{ fs.FileInfo }
+
+func (noStatInfo) Size() int64 { return 1234 }
+func (noStatInfo) Sys() any    { return nil }
+
+func TestFileDiskUsageFallsBackToLogicalSize(t *testing.T) {
+	if got := FileDiskUsage(noStatInfo{}); got != 1234 {
+		t.Errorf("FileDiskUsage without Stat_t = %d, want logical size 1234", got)
+	}
+}

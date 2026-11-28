@@ -44,7 +44,7 @@ Project caches are detected by walking your home directory and validating each c
 - **Large Files (>100 MB)** — files larger than 100 MB found in your home directory (risky)
 - **Old Files (>180 days)** — files older than 180 days and larger than 10 MB found in your home directory (risky)
 
-Home directory scanning excludes `~/Library`, `~/Applications`, `~/.Trash`, `~/Downloads`, and dotfile directories (e.g., `~/.config`). Results are marked as "risky" because these are personal files, not regenerable caches. It also never descends into macOS packages and app libraries (`.photoslibrary`, `.musiclibrary`, `.tvlibrary`, `.imovielibrary`, `.fcpbundle`, `.logicx`, `.app`, `.bundle`, `.framework`, `.sparsebundle`, `.pvm`, `.vmwarevm`, `.utm`), version-control metadata (`.git`, `.hg`, `.svn`), installed tools (`~/bin`, `~/go/bin`), or the Music and TV media folders (`~/Music/Music`, `~/Movies/TV/Media.localized`): deleting one file inside them corrupts the whole library, repository or install. The size thresholds are compared against allocated disk space, so a sparse file (such as a VM disk image) that occupies little space is not reported as large.
+Home directory scanning excludes `~/Library`, `~/Applications`, `~/.Trash`, `~/Downloads`, and dotfile directories (e.g., `~/.config`). Results are marked as "risky" because these are personal files, not regenerable caches. It also never descends into macOS packages and app libraries (`.photoslibrary`, `.musiclibrary`, `.tvlibrary`, `.imovielibrary`, `.photolibrary`, `.aplibrary`, `.lrlibrary`, `.cocatalog`, `.band`, `.fcpbundle`, `.logicx`, `.app`, `.bundle`, `.framework`, `.sparsebundle`, `.pvm`, `.vmwarevm`, `.utm`), version-control metadata (`.git`, `.hg`, `.svn`, `.jj`, `.bzr`, and bare repositories named `*.git`), installed tools (`~/bin`, `~/go/bin`), or the Music and TV media folders (`~/Music/Music`, `~/Music/iTunes`, `~/Movies/TV/Media.localized`): deleting one file inside them corrupts the whole library, repository or install. The size thresholds are compared against allocated disk space, so a sparse file (such as a VM disk image) that occupies little space is not reported as large.
 
 > **Note:** iCloud Drive placeholder files may report their original size even when evicted from local storage.
 
@@ -392,7 +392,7 @@ Notes:
 - If the Mac is asleep at the scheduled time, the job runs on wake; if it is powered off, that run is skipped.
 - Output is appended to `~/Library/Logs/mac-cleaner/scheduled.log`.
 - Running `install` again replaces the existing schedule. When installed via Homebrew, the stable `/opt/homebrew/bin/mac-cleaner` path is used so upgrades keep working.
-- Because scheduled runs delete without asking, `install` refuses targets that are risky or hold user data, such as `large-files`, `old-files`, `orphaned-prefs`, `old-downloads`, `ios-backups`, `mail`, `messages`, `xcode-archives`, `docker` and the VM targets. `derived-data` is the one risky-rated exception, since Xcode regenerates it.
+- Because scheduled runs delete without asking, `install` refuses targets that are risky or hold user data, such as `large-files`, `old-files`, `orphaned-prefs`, `old-downloads`, `ios-backups`, `mail`, `messages`, `xcode-archives`, `docker` and the VM targets. `derived-data` is the one risky-rated exception, since Xcode regenerates it. A schedule installed by an older version that still lists such targets skips them at run time and says so in the log; run `install` again to update it.
 
 ## License
 

@@ -85,6 +85,13 @@ Examples:
 
 		if flagScheduled {
 			schedule.PrintHeader(os.Stdout, time.Now())
+			if refused := dropUnschedulable(groupSet, itemSet); len(refused) > 0 {
+				fmt.Printf("Skipping %s: scheduled runs only clean regenerable caches. Run 'mac-cleaner schedule install' again to update the schedule.\n", strings.Join(refused, ", "))
+			}
+			if len(groupSet) == 0 && len(itemSet) == 0 {
+				fmt.Println("Nothing left to clean.")
+				return
+			}
 		}
 		if flagSkipIfXcodeRunning && schedule.XcodeRunning() {
 			fmt.Println("Xcode is running; skipping cleanup.")

@@ -33,14 +33,16 @@ const (
 
 // packageSuffixes are directory-name suffixes of macOS packages and
 // app-managed stores. Their contents are never listed individually.
+// ".git" catches bare repositories and mirrors such as "foo.git".
 var packageSuffixes = []string{
 	".photoslibrary", ".musiclibrary", ".tvlibrary", ".imovielibrary",
+	".photolibrary", ".aplibrary", ".lrlibrary", ".cocatalog", ".band",
 	".fcpbundle", ".logicx", ".app", ".bundle", ".framework",
-	".sparsebundle", ".pvm", ".vmwarevm", ".utm",
+	".sparsebundle", ".pvm", ".vmwarevm", ".utm", ".git",
 }
 
 // vcsDirs are version-control metadata directories, skipped at any depth.
-var vcsDirs = []string{".git", ".hg", ".svn"}
+var vcsDirs = []string{".git", ".hg", ".svn", ".jj", ".bzr"}
 
 // skipDir reports whether the walk must not descend into a directory with
 // this name. Matching is case-insensitive, as APFS is by default.
@@ -89,6 +91,9 @@ func scanFrom(root string) ([]scan.CategoryResult, error) {
 			filepath.Join(root, "bin"),
 			filepath.Join(root, "Movies", "TV", "Media.localized"),
 			filepath.Join(root, "Music", "Music"),
+			// Pre-Catalina iTunes library and its media folder, still the
+			// Music app's media location on Macs upgraded from iTunes.
+			filepath.Join(root, "Music", "iTunes"),
 		},
 		OnDir: func(path string, d fs.DirEntry, depth int) bool {
 			return depth == 0 || !skipDir(d.Name())

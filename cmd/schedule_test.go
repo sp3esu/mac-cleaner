@@ -447,3 +447,51 @@ func TestScanCmd_SkipsWhileXcodeRunning(t *testing.T) {
 		t.Errorf("missing skip message:\n%s", out)
 	}
 }
+
+func TestDropUnschedulable(t *testing.T) {
+	groupSet := map[string]bool{"developer": true}
+	itemSet := map[string]string{
+		"dev-xcode":         "developer",
+		"home-large-files":  "homedir",
+		"app-old-downloads": "appleftovers",
+		"dev-npm":           "developer",
+	}
+	refused := dropUnschedulable(groupSet, itemSet)
+
+	want := map[string]bool{"dev-caches": true, "large-files": true, "old-downloads": true}
+	if len(refused) != len(want) {
+		t.Fatalf("refused = %v, want %v", refused, want)
+	}
+	for _, r := range refused {
+		if !want[r] {
+			t.Errorf("unexpected refused target %q (all: %v)", r, refused)
+		}
+	}
+	if len(groupSet) != 0 {
+		t.Errorf("group flags left: %v", groupSet)
+	}
+	if len(itemSet) != 2 || itemSet["dev-xcode"] == "" || itemSet["dev-npm"] == "" {
+		t.Errorf("itemSet = %v, want only dev-xcode and dev-npm", itemSet)
+	}
+}
+
+func TestScanCmd_ScheduledRefusesUnschedulableTargets(t *testing.T) {
+	origEng := eng
+	t.Cleanup(func() {
+		eng = origEng
+		flagScanLargeFiles = false
+		flagScanOldDownloads = false
+		flagScheduled = false
+	})
+	eng = nil // any scan attempt would panic
+	flagScanLargeFiles = true
+	flagScanOldDownloads = true
+	flagScheduled = true
+
+	out := captureStdout(t, func() { scanCmd.Run(scanCmd, nil) })
+	for _, want := range []string{"Skipping ", "large-files", "old-downloads", "schedule install", "Nothing left to clean."} {
+		if !strings.Contains(out, want) {
+			t.Errorf("output missing %q:\n%s", want, out)
+		}
+	}
+}

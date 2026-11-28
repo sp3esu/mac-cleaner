@@ -109,6 +109,28 @@ func schedulable(categoryID string) bool {
 	return safety.RiskForCategory(categoryID) != safety.RiskRisky
 }
 
+// dropUnschedulable removes from the scan selection every group flag and
+// every targeted item that schedulable refuses, and returns their flag
+// names. Scheduled runs call it because a schedule installed by an older
+// version may still request targets that install now refuses. Group flags
+// are always refused: install only ever writes targeted item flags.
+func dropUnschedulable(groupSet map[string]bool, itemSet map[string]string) []string {
+	var refused []string
+	for _, g := range scanGroups {
+		if groupSet[g.ScannerID] {
+			delete(groupSet, g.ScannerID)
+			refused = append(refused, g.FlagName)
+		}
+		for _, item := range g.Items {
+			if _, ok := itemSet[item.CategoryID]; ok && !schedulable(item.CategoryID) {
+				delete(itemSet, item.CategoryID)
+				refused = append(refused, item.FlagName)
+			}
+		}
+	}
+	return refused
+}
+
 // scheduleTargets validates and de-duplicates the requested targets
 // against the targeted scan flags in scanGroups, and rejects targets that
 // must not be deleted unattended.

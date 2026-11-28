@@ -54,6 +54,8 @@ func TestProtectedLocationsNotFlagged(t *testing.T) {
 		"Pictures/Photos Library.photoslibrary/database/Photos.sqlite",
 		"Music/Music/Music Library.musiclibrary/Library.musicdb",
 		"Music/Music/Media.localized/Music/song.m4a",
+		"Music/iTunes/iTunes Media/Movies/film.m4v",
+		"repos/mirror.git/objects/pack/pack-def.pack",
 		"repo/.git/objects/pack/pack-abc.pack",
 		"go/bin/gopls",
 		"bin/tool",
@@ -75,6 +77,13 @@ func TestProtectedLocationsNotFlagged(t *testing.T) {
 		"Movies/TV Library.tvlibrary/db",
 		"code/hgrepo/.hg/store/data.i",
 		"code/svnrepo/.SVN/pristine/blob",
+		"code/jjrepo/.jj/repo/store/blob",
+		"code/bzrrepo/.bzr/repository/packs/p",
+		"Music/GarageBand/Song.band/Media/take.aif",
+		"Pictures/iPhoto Library.photolibrary/Masters/a.jpg",
+		"Pictures/Aperture Library.aplibrary/Masters/b.nef",
+		"Pictures/Lightroom Library.lrlibrary/originals/c.dng",
+		"Pictures/Capture One.cocatalog/Originals/d.cr3",
 	}
 	for _, rel := range protected {
 		p := filepath.Join(root, rel)
@@ -111,7 +120,7 @@ func TestProtectedLocationsNotFlagged(t *testing.T) {
 // TestPackageSuffixDirIsPruned checks the walk does not descend into a
 // package directory at all (not just that matching files are filtered).
 func TestPackageSuffixDirIsPruned(t *testing.T) {
-	for _, name := range []string{"A.photoslibrary", "A.PhotosLibrary", "B.app", ".git", ".Hg"} {
+	for _, name := range []string{"A.photoslibrary", "A.PhotosLibrary", "B.app", ".git", ".Hg", "mirror.git", "Bare.GIT", ".jj"} {
 		if !skipDir(name) {
 			t.Errorf("skipDir(%q) = false, want true", name)
 		}
